@@ -1,0 +1,575 @@
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&display=swap');
+
+body {
+    margin: 0;
+    overflow: hidden;
+    background-color: #000;
+    font-family: 'Rajdhani', sans-serif;
+}
+#page-about::before {
+    content: "010101010101101010110101010101010101010101010110101011010101010101";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.05;
+    color: #0f0;
+    font-size: 10px;
+    overflow: hidden;
+    line-height: 1;
+    z-index: -1;
+    word-break: break-all;
+}
+
+/* --- 3D CANVAS (The Cube) --- */
+#canvas-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+}
+
+#ui-layer {
+    position: absolute;
+    bottom: 30px; /* Moves it from top:20px to the bottom */
+    left: 50%;   /* Positions it in the middle horizontally */
+    transform: translateX(-50%); /* Centers it exactly on the middle axis */
+    text-align: center; /* Ensures text is centered within the block */
+    z-index: 10;
+    pointer-events: none;
+    width: 100%; /* Ensures the container spans the width for perfect centering */
+}
+
+#instruction {
+    color: rgba(0, 255, 255, 0.7);
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-family: 'Orbitron', sans-serif;
+    text-shadow: 0 0 10px #0ff;
+}
+
+/* --- THE HOLOGRAPHIC CARD --- */
+.card-container {
+    position: absolute;
+    top: 51%;
+    left: 3%;
+    transform: translateY(-50%);
+    width: 350px;
+    height: 550px;
+    z-index: 20;
+    perspective: 1000px;
+}
+
+.holo-card {
+    width: 100%;
+    height: 100%;
+    background: rgba(10, 10, 10, 0.6);
+    border: 1.2px solid #0ff;
+    border-radius: 15px;
+    backdrop-filter: blur(10px);
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 0 30px rgba(0, 255, 255, 0.1);
+    transition: transform 0.1s;
+    transform-style: preserve-3d;
+}
+
+/* The Rainbow Sheen */
+.holo-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 200%;
+    height: 100%;
+    background: linear-gradient(115deg, transparent, rgba(255, 255, 255, 0.1), rgba(0, 255, 255, 0.2), transparent);
+    transform: skewX(-20deg);
+    animation: holo-shine 6s infinite linear;
+    pointer-events: none;
+}
+
+@keyframes holo-shine {
+    0% { left: -100%; }
+    20% { left: 100%; }
+    100% { left: 100%; }
+}
+
+/* Corner Decorations */
+.corner {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    border: 2px solid #fff;
+    box-shadow: 0 0 10px #fff;
+}
+
+.tl { top: 10px; left: 10px; border-right: none; border-bottom: none; }
+.tr { top: 10px; right: 10px; border-left: none; border-bottom: none; }
+.bl { bottom: 10px; left: 10px; border-right: none; border-top: none; }
+.br { bottom: 10px; right: 10px; border-left: none; border-top: none; }
+
+/* Content Layout */
+.card-content {
+    padding: 30px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    box-sizing: border-box;
+    transform: translateZ(30px);
+}
+
+/* Profile Image with Scanner */
+.scan-frame {
+    position: relative;
+    width: 100%;
+    height: 250px;
+    border: 1px solid rgba(0, 255, 255, 0.5);
+    margin-bottom: 20px;
+    overflow: hidden;
+    background: rgba(0, 0, 0, 0.5);
+}
+
+.scan-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(100%) sepia(100%) hue-rotate(130deg) saturate(2);
+    opacity: 0.8;
+}
+
+.scanner-line {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: #22FF1F;
+    box-shadow: 0 0 10px #22FF1F;
+    animation: scan 3s infinite ease-in-out;
+    z-index: 5;
+}
+
+/* --- THE IMAGE CONTAINER --- */
+.profile-img-container {
+    position: relative;
+    width: 220px;
+    height: 220px;
+    margin: 0 auto 15px;
+    border: 2px solid rgba(0, 255, 255, 0.3);
+    overflow: hidden;
+    background: rgba(0, 0, 0, 0.5); /* Background before image reveal */
+}
+
+/* --- THE SCANNING IMAGE --- */
+.profile-img-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    filter: cyan(100%) brightness(1.2); /* Optional: Cyberpunk tint */
+    
+    /* The Magic: Clipping the image to follow the laser */
+    animation: imageReveal 3s infinite linear;
+}
+
+/* --- THE LASER LINE --- */
+.scan-line {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: #22FF1F;
+    box-shadow: 0 0 15px #0ff, 0 0 30px #0ff;
+    z-index: 10;
+    animation: laserMove 3s infinite linear;
+}
+
+/* --- ANIMATIONS --- */
+
+/* Moves the Laser */
+@keyframes laserMove {
+    0% { top: -2%; }
+    100% { top: 100%; }
+}
+
+/* Reveals the image height progressively */
+@keyframes imageReveal {
+    0% {
+        clip-path: inset(0 0 100% 0); /* Hidden at start */
+        filter: brightness(2) contrast(2); /* Flash effect at start */
+    }
+    5% {
+        clip-path: inset(0 0 95% 0);
+    }
+    100% {
+        clip-path: inset(0 0 0% 0); /* Fully revealed at bottom */
+        filter: brightness(1) contrast(1);
+    }
+}
+
+@keyframes scan {
+    0% { top: 0%; opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { top: 100%; opacity: 0; }
+}
+
+/* Text Glitch Effect */
+h2 {
+    font-family: 'Orbitron', sans-serif;
+    color: #fff;
+    font-size: 2rem;
+    margin: 0;
+    letter-spacing: 2px;
+    position: relative;
+    text-transform: uppercase;
+}
+
+.glitch{
+    color : #0ff;
+}
+
+.glitch-wrapper:hover h2 {
+    animation: glitch 0.3s cubic-bezier(.25, .46, .45, .94) both infinite;
+    color: rgb(255, 0, 0);
+}
+
+@keyframes glitch {
+    0% { transform: translate(0) }
+    20% { transform: translate(-2px, 2px) }
+    40% { transform: translate(-2px, -2px) }
+    60% { transform: translate(2px, 2px) }
+    80% { transform: translate(2px, -2px) }
+    100% { transform: translate(0) }
+}
+
+/* ID Stats */
+.stats-grid {
+    width: 100%;
+    margin-top: 15px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.7);
+    border-top: 1px solid rgba(0, 255, 255, 0.3);
+    padding-top: 15px;
+}
+
+.stat-label {
+    color: #fff;
+    font-weight: bold;
+    font-size: 0.7rem;
+    display: block;
+}
+
+.stat-value {
+    font-family: 'Orbitron', sans-serif;
+    letter-spacing: 1px;
+}
+
+.barcode {
+    margin-top: auto;
+    width: 100%;
+    height: 30px;
+    background: repeating-linear-gradient(90deg,
+            #fff,
+            #fff 2px,
+            transparent 2px,
+            transparent 4px);
+    opacity: 0.5;
+}
+
+/* Footer Buttons */
+.actions {
+    margin-top: 20px;
+    display: flex;
+    gap: 15px;
+    width: 100%;
+}
+
+.holo-btn {
+    flex: 1;
+    background: transparent;
+    border: 0.5px solid #0ff;
+    color: #fff;
+    padding: 6px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.7rem;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: 0.3s;
+}
+
+.holo-btn:hover {
+    background: #0ff;
+    color: #000;
+    /* box-shadow: 0 0 15px #22FF1F; */
+}
+
+/* --- CUBE PAGE OVERLAYS --- */
+.page-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+    /* --- REMOVE OR COMMENT OUT THE LINE BELOW --- */
+    /* backdrop-filter: blur(10px); */
+    
+    /* Optional: Make the background slightly more transparent so pieces are clearer */
+    background: rgba(0, 0, 0, 0.9); 
+}
+
+.page-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.content-box {
+    background: rgba(10, 10, 10, 0.95);
+    padding: 50px;
+    border-radius: 0;
+    max-width: 600px;
+    text-align: center;
+    color: #fff;
+    border: 1px solid #0ff;
+    box-shadow: 0 0 30px rgba(0, 255, 255, 0.2);
+}
+
+#page-contact .content-box {
+    border: 1px solid #0ff;
+    box-shadow: 0 0 20px rgba(0, 255, 255, 0.3), inset 0 0 15px rgba(0, 255, 255, 0.1);
+    background: rgba(0, 0, 0, 0.85); /* Dark enough to read, transparent enough to see cube */
+}
+
+/* --- HACKER TERMINAL STYLES --- */
+.terminal-style {
+    background: rgba(0, 10, 0, 0.95) !important; /* Deep hacker green-black */
+    border: 1px solid #0f0 !important; /* Neon Green Border */
+    box-shadow: 0 0 20px rgba(0, 255, 0, 0.2) !important;
+    text-align: left !important;
+    font-family: 'Courier New', Courier, monospace !important;
+}
+
+.terminal-header {
+    background: #1a1a1a;
+    padding: 10px;
+    margin: -40px -40px 20px -40px; /* Aligns with padding of content-box */
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid #333;
+}
+
+.dot { height: 10px; width: 10px; border-radius: 50%; margin-right: 5px; }
+.red { background: #ff5f56; }
+.yellow { background: #ffbd2e; }
+.green { background: #27c93f; }
+
+.terminal-title {
+    color: #666;
+    font-size: 0.7rem;
+    margin-left: 10px;
+}
+
+.terminal-prompt {
+    color: #0f0;
+    display: block;
+    margin-bottom: 10px;
+    font-weight: bold;
+}
+
+.mission-text, .status-text {
+    color: #fff;
+    margin-bottom: 25px;
+    border-left: 2px solid #0f0;
+    padding-left: 15px;
+}
+
+.traits-list {
+    list-style: none;
+    padding: 0;
+    margin-bottom: 25px;
+}
+
+.traits-list li {
+    color: #0f0; /* Neon Green Text */
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+}
+
+.neon-green { color: #0f0; text-shadow: 0 0 5px #0f0; }
+
+.hacker-btn {
+    border-color: #0f0 !important;
+    color: #0f0 !important;
+}
+
+.hacker-btn:hover {
+    background: rgba(0, 255, 0, 0.1) !important;
+    color : white !important;
+}
+
+.btn-back {
+    margin-top: 30px;
+    padding: 10px 40px;
+    background: transparent;
+    border: 1px solid #fff;
+    color: #fff;
+    font-family: 'Orbitron';
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.btn-back:hover {
+    background: #fff;
+    color: #000;
+    box-shadow: 0 0 20px #fff;
+}
+
+.radar-box {
+    max-width: 600px !important;
+    background: rgba(0, 10, 15, 0.95) !important;
+    border: 1px solid #0ff;
+}
+
+/* Make sure the canvas doesn't blur on resize */
+#skillsRadar {
+    filter: drop-shadow(0 0 10px rgba(0, 255, 255, 0.4));
+} 
+
+/* --- LOADING & REVEAL STYLES --- */
+.loading-text {
+    color: #ff0000;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+    animation: blink 0.4s infinite;
+    width: 100%;
+    text-align: center;
+    line-height: 30px;
+}
+
+@keyframes blink {
+    0% { opacity: 1; }
+    50% { opacity: 0.5; }
+    100% { opacity: 1; }
+}
+
+.revealed-content {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    background: rgba(0, 0, 0, 0.8);
+}
+
+.resume-link {
+    color: #0ff;
+    font-size: 0.9rem;
+    font-family: 'Orbitron', sans-serif;
+    letter-spacing: 1px;
+    text-decoration: none;
+    text-shadow: 0 0 5px #0ff;
+    padding: 2px 10px;
+    transition: 0.3s;
+}
+
+.resume-link:hover {
+    background: #0ff;
+    color: #000;
+    box-shadow: 0 0 15px #0ff;
+}
+
+.social-icon {
+    color: #fff;
+    transition: 0.3s;
+    display: flex;
+    align-items: center;
+}
+
+.social-icon:hover {
+    color: #ff0055;
+    transform: scale(1.2);
+    filter: drop-shadow(0 0 5px #ff0055);
+}
+
+.barcode.active {
+    background: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(0, 255, 255, 0.3);
+}
+/* --- CONTACT CARD SPECIFIC STYLES --- */
+
+.input-group {
+    margin-bottom: 15px;
+    width: 100%;
+}
+
+.holo-input {
+    width: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    border: 1.2px solid rgba(0, 255, 255, 0.3);
+    color: #fff;
+    padding: 10px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.9rem;
+    outline: none;
+    box-sizing: border-box;
+    transition: 0.3s;
+    margin-top: 3px;
+}
+
+.holo-input:focus {
+    border-color: #0ff;
+    box-shadow: 0 0 10px rgba(0, 255, 255, 0.2);
+    background: rgba(0, 255, 255, 0.05);
+}
+
+/* Custom placeholder color to match theme */
+.holo-input::placeholder {
+    color: rgba(255, 255, 255, 0.3);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+}
+
+/* Fix for the textarea resize handle */
+textarea.holo-input {
+    resize: none;
+}
+
+.chart-container {
+    position: relative;
+    height: 45vh; /* Slightly increased height */
+    width: 100%;
+    padding: 20px; /* Gives labels room to breathe */
+}
+
+@media (max-width: 900px) {
+    .card-container {
+        position: relative;
+        left: auto;
+        top: auto;
+        transform: none;
+        margin: 50px auto;
+    }
+    #canvas-container { opacity: 0.3; }
+}
