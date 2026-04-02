@@ -22,6 +22,133 @@ body {
     word-break: break-all;
 }
 
+
+/* header styling */
+.main-title-container {
+    position: fixed;
+    top: 5px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 100; /* Stays above the cube and background */
+    pointer-events: none; /* So it doesn't block cube rotation */
+}
+
+.cyber-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 3.5rem;
+    font-weight: 900;
+    color: #0ff; /* Base Cyan */
+    text-transform: uppercase;
+    letter-spacing: 10px;
+    position: relative;
+    
+    /* THE HUE SHIFT: Moves Cyan toward a deeper Electric Blue */
+    filter: hue-rotate(15deg) drop-shadow(0 0 15px rgba(0, 255, 255, 0.6));
+
+    /* Combined Animations: 3D Flicker + Color Pulse */
+    animation: 
+        titleFlicker 4s infinite linear,
+        colorPulse 8s infinite ease-in-out;
+}
+
+@keyframes colorPulse {
+    0%, 100% { filter: hue-rotate(15deg) brightness(1); }
+    50% { filter: hue-rotate(25deg) brightness(1.3); } /* Slightly deeper blue and brighter */
+}
+
+/* THE GLITCH/FLICKER ANIMATION */
+@keyframes titleFlicker {
+    0%, 18%, 22%, 25%, 53%, 57%, 100% {
+        text-shadow: 
+            1px 1px 0px #005555,
+            2px 2px 0px #005555,
+            3px 3px 0px #005555,
+            4px 4px 0px #005555,
+            0 0 10px rgba(0, 255, 255, 0.5);
+        opacity: 1;
+    }
+    20%, 24%, 55% {
+        text-shadow: none;
+        opacity: 0.5;
+    }
+}
+
+/* Pseudo-element for a subtle glitch offset */
+.cyber-title::before {
+    content: attr(data-text);
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    opacity: 0.8;
+    color: #ff00ff; /* Magenta glitch shadow */
+    z-index: -1;
+    animation: glitchOffset 5s infinite linear;
+}
+
+@keyframes glitchOffset {
+    0% { transform: translate(0); }
+    1% { transform: translate(-3px, 2px); }
+    2% { transform: translate(3px, -2px); }
+    3% { transform: translate(0); }
+    100% { transform: translate(0); }
+}
+
+
+/* Cursor as Rubik's Cube */
+/* FORCE HIDE SYSTEM CURSOR ON ALL ELEMENTS */
+* {
+    cursor: none !important;
+}
+
+/* Ensure the 3D canvas doesn't show a cursor when hovered */
+#canvas-container, canvas {
+    cursor: none !important;
+}
+
+#custom-cursor {
+    position: fixed; /* Keeps it relative to the screen, not the page */
+    top: 0;
+    left: 0;
+    width: 20px;
+    height: 20px;
+    pointer-events: none; 
+    z-index: 10000; /* Highest possible depth */
+    perspective: 500px;
+    /* This ensures the cube doesn't flicker or show the arrow during transitions */
+    will-change: transform; 
+    display: none; /* Hidden until the mouse moves into the window */
+}
+
+.mini-cube {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    animation: rotateCursorCube 3s infinite linear;
+}
+
+.face {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    border: 1px solid #000;
+    opacity: 0.9;
+}
+
+/* Rubik's Colors */
+.front  { transform: translateZ(10px); background: #ff0000; } /* Red */
+.back   { transform: rotateY(180deg) translateZ(10px); background: #ffa500; } /* Orange */
+.left   { transform: rotateY(-90deg) translateZ(10px); background: #ffffff; } /* White */
+.right  { transform: rotateY(90deg) translateZ(10px); background: #ffff00; } /* Yellow */
+.top    { transform: rotateX(90deg) translateZ(10px); background: #00ff00; } /* Green */
+.bottom { transform: rotateX(-90deg) translateZ(10px); background: #0000ff; } /* Blue */
+
+@keyframes rotateCursorCube {
+    from { transform: rotateX(0deg) rotateY(0deg); }
+    to { transform: rotateX(360deg) rotateY(360deg); }
+}
+
 /* --- 3D CANVAS (The Cube) --- */
 #canvas-container {
     position: absolute;
@@ -111,6 +238,37 @@ body {
 .tr { top: 10px; right: 10px; border-left: none; border-bottom: none; }
 .bl { bottom: 10px; left: 10px; border-right: none; border-top: none; }
 .br { bottom: 10px; right: 10px; border-left: none; border-top: none; }
+
+/* GIFFY */
+.matrix-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    /* Use the correct path to your gif */
+    background: url('NvL.gif') no-repeat center center;
+    background-size: cover;
+    z-index: -1; /* Pushes it behind the canvas and cards */
+    opacity: 0.15; /* Adjust this to make the GIF more or less subtle */
+}
+
+/* Ensure the canvas container is transparent */
+#canvas-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none; /* Allows clicking cards through the canvas layer */
+}
+
+/* Ensure the Three.js canvas itself doesn't have a solid background */
+canvas {
+    display: block;
+    pointer-events: auto;
+}
 
 /* Content Layout */
 .card-content {
@@ -451,6 +609,8 @@ h2 {
 #skillsRadar {
     filter: drop-shadow(0 0 10px rgba(0, 255, 255, 0.4));
 } 
+
+
 
 /* --- LOADING & REVEAL STYLES --- */
 .loading-text {

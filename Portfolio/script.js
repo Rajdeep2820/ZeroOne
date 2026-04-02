@@ -16,7 +16,7 @@ function revealIdentity(type) {
 
         // 3. Wait 1.5 Seconds, then Open Link
         setTimeout(() => {
-            const resumeUrl = "https://docs.google.com/presentation/d/1aHMRntgwkDLhaylzBC8APollkbWD7FNG0MzF_WPponQ/edit?slide=id.p#slide=id.p";
+            const resumeUrl = "https://drive.google.com/drive/folders/1UjKrS5H1SDqm7zFjwv9PqORJMsxOrRae?usp=sharing";
 
             // Trigger the redirect in a new tab
             window.open(resumeUrl, '_blank');
@@ -58,6 +58,34 @@ function revealIdentity(type) {
     }
 }
 
+
+/* --- IMPROVED CUBE CURSOR LOGIC --- */
+const cursor = document.getElementById('custom-cursor');
+
+window.addEventListener('mousemove', (e) => {
+    // Show the cube as soon as movement is detected
+    if (cursor.style.display !== 'block') {
+        cursor.style.display = 'block';
+    }
+
+    const x = e.clientX - 10;
+    const y = e.clientY - 10;
+    
+    // Use translate3d for hardware acceleration (smoother movement)
+    cursor.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+});
+
+// Hide the cube if the mouse leaves the browser window
+document.addEventListener('mouseleave', () => {
+    cursor.style.display = 'none';
+});
+
+// Re-show when it enters
+document.addEventListener('mouseenter', () => {
+    cursor.style.display = 'block';
+});
+
+
 const scanLine = document.querySelector('.scan-line');
 
 function jitterLaser() {
@@ -98,14 +126,32 @@ card.addEventListener('mouseleave', () => {
 
 /* --- 2. CUBE LOGIC (Unchanged) --- */
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x000000);
+
 
 const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
-camera.position.set(5, 5, 5);
+// From (5, 5, 5) to (5, 6.5, 5) 
+// The 6.5 lifts the "eyes" of the user, making the cube appear lower.
+camera.position.set(5.2, 6.5 , 5.2);
 
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+// CRITICAL: You must tell the camera to keep looking at the center
+camera.lookAt(0, 0, 0);
+
+// --- UPDATED RENDERER SETUP ---
+const renderer = new THREE.WebGLRenderer({ 
+    antialias: true, 
+    alpha: true,                 // Required for transparent background
+    premultipliedAlpha: false    // Prevents the cube from "vanishing" over the GIF
+});
+
 renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.useLegacyLights = false;
+
+// Set clear alpha to 0 so the GIF shows through the "air" of the 3D scene
+renderer.setClearColor(0x000000, 0); 
+
+// Standard pixel ratio for sharpness
+renderer.setPixelRatio(window.devicePixelRatio);
+
+// Attach to your container
 document.getElementById('canvas-container').appendChild(renderer.domElement);
 
 // Lighting
@@ -137,7 +183,7 @@ controls.dampingFactor = 0.08;
 
 // 3. Increase Rotation Speed
 // This makes the cube react more to smaller mouse movements
-controls.rotateSpeed = 1.5;
+controls.rotateSpeed = 1.7;
 
 // 4. Interaction Constraints
 controls.enablePan = false;
@@ -385,28 +431,64 @@ contactCard.addEventListener('mouseleave', () => {
 });
 
 /* --- FORM SUBMISSION ANIMATION --- */
-const form = document.getElementById('contact-form');
+const contactForm = document.getElementById('contact-form');
 const contactBarcode = document.getElementById('contactBarcode');
 
-form.onsubmit = function () {
+contactForm.addEventListener("submit", async function(event) {
+    event.preventDefault(); 
+    
+    // --- THE FIX: Define originalContent here ---
+    const originalContent = contactBarcode.innerHTML;
+    
+    // Trigger Loading UI
     contactBarcode.classList.add('active');
     contactBarcode.innerHTML = '<div class="loading-text">/// UPLOADING TRANSMISSION...</div>';
 
-    // The form will now submit naturally to Formspree
-    // After 2 seconds, it shows a status update
-    setTimeout(() => {
-        contactBarcode.innerHTML = '<div class="loading-text" style="color:#22FF1F">DATA_SENT /// LINK_SECURED</div>';
-    }, 2000);
-};
+    const data = new FormData(event.target);
+    
+    fetch(event.target.action, {
+        method: contactForm.method,
+        body: data,
+        headers: {
+            'Accept': 'application/json'
+        }
+    }).then(response => {
+        if (response.ok) {
+            // SUCCESS UI
+            contactBarcode.innerHTML = '<div class="loading-text" style="color:#22FF1F">DATA_SENT /// LINK_SECURED</div>';
+            contactForm.reset(); 
 
+            setTimeout(() => {
+                contactBarcode.innerHTML = originalContent; // Now it knows what this is!
+                contactBarcode.classList.remove('active');
+            }, 4000);
+        } else {
+            // ERROR UI
+            contactBarcode.innerHTML = '<div class="loading-text" style="color:#FF3131">ERROR: SIGNAL_LOST</div>';
+
+            setTimeout(() => {
+                contactBarcode.innerHTML = originalContent;
+                contactBarcode.classList.remove('active');
+            }, 3000);
+        }
+    }).catch(error => {
+        // CATCH UI
+        contactBarcode.innerHTML = '<div class="loading-text" style="color:#FF3131">CRITICAL_FAILURE: NO_CONNECTION</div>';
+        
+        setTimeout(() => {
+            contactBarcode.innerHTML = originalContent;
+            contactBarcode.classList.remove('active');
+        }, 3000);
+    });
+});
 function animate() {
     requestAnimationFrame(animate);
 
     // --- ADD CONTINUOUS ROTATION ---
     // Only rotate if a page isn't currently open to keep the UI stable
     if (!isPageOpen) {
-        cubeGroup.rotation.y += 0.005; // Slow horizontal rotation
-        cubeGroup.rotation.x += 0.002; // Very slight vertical tilt
+        cubeGroup.rotation.y += 0.007; // Slow horizontal rotation
+        cubeGroup.rotation.x += 0.003; // Very slight vertical tilt
     }
 
     controls.update(); // Required for smooth damping/sensitivity
@@ -445,14 +527,21 @@ skillsChart = new Chart(ctx, {
         maintainAspectRatio: false,
         scales: {
             r: {
-                angleLines: { color: 'rgba(0, 255, 255, 0.2)' },
-                grid: { color: 'rgba(0, 255, 255, 0.2)' },
-                pointLabels: {
+                angleLines: { color: 'rgba(0, 255, 255, 0.2)' },               
+                 grid: { color: 'rgba(0, 255, 255, 0.2)' },
+                 pointLabels: {
                     color: '#fff',
                     font: { 
                         family: 'Rajdhani', 
-                        size: 16, // Slightly larger for readability
+                        size: 16, // Slightly larger for readability 
                         weight: 'bold' 
+                    },
+                    // --- THE HIGHLIGHT FEATURE ---
+                    backdropColor: 'transparent',
+                    padding: 20,
+                    // This function runs whenever the chart re-renders
+                    callback: function(value) {
+                        return value; 
                     }
                 },
                 ticks: { display: false, stepSize: 20 },
